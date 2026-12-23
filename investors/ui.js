@@ -18,6 +18,9 @@ const ICONS = {
   browse: 'M10.5 4a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13zM15.5 15.5 21 21',
   portfolio: 'M4 20V10h4v10zM10 20V4h4v16zM16 20v-7h4v7z',
   activity: 'M4 6h16M4 12h16M4 18h10',
+  listings: 'M4 5h16v5H4zM4 14h16v5H4z',
+  users: 'M9 5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7zM2.5 20c0-3.5 3-5.5 6.5-5.5s6.5 2 6.5 5.5M16 5.3a3.5 3.5 0 0 1 0 6.4M18 15c2.2.7 3.5 2.5 3.5 5',
+  back: 'M10 5l-7 7 7 7M3 12h18',
   profile: 'M12 4a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM4 21c0-4 3.5-6 8-6s8 2 8 6',
   bookmark: 'M6 4h12v17l-6-4.5L6 21z',
 };
@@ -30,6 +33,7 @@ export function field({ name, label, type = 'text', value = '', hint, options, .
   const control = options
     ? html`<select id="${name}" name="${name}" aria-describedby="${described}"${extra}>${options.map(([key, text]) => html`
         <option value="${key}"${key === value ? html` selected` : ''}>${text}</option>`)}</select>`
+    : type === 'textarea' ? html`<textarea id="${name}" name="${name}" aria-describedby="${described}"${extra}>${value}</textarea>`
     : html`<input id="${name}" name="${name}" type="${type}" value="${value}" aria-describedby="${described}"${extra}>`;
   return html`<div class="field">
     <label for="${name}">${label}</label>
@@ -100,6 +104,18 @@ export function confirmDialog({ title, body, action, danger = false }) {
 }
 
 let toastTimer;
+/** Runs something the user clicked, and reports any problem. Returns true if it worked. */
+export async function attempt(work) {
+  try {
+    await work();
+    return true;
+  } catch (error) {
+    if (error.name !== 'AppError') console.error(error);
+    toast(error.name === 'AppError' ? error.message : 'Something went wrong. Please try again.');
+    return false;
+  }
+}
+
 export function toast(message) {
   const element = document.getElementById('toast');
   element.textContent = message;

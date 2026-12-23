@@ -115,6 +115,8 @@ export function createPreviewBackend(storage) {
       announce(null);
     },
 
+    async isAdmin() { return false; },
+
     getProfile: () => withAccount((account) => account.profile),
     updateProfile: (changes) => withAccount((account) => Object.assign(account.profile, changes)),
 

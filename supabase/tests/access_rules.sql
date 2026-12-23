@@ -70,7 +70,7 @@ reset role;
 do $$
 declare v_id uuid := (select id from public.reservations where user_id = 'aaaaaaaa-0000-4000-8000-000000000001');
 begin
-  assert (select count(*) from public.watchlist) = 1, 'Ben''s delete did not touch Ana''s list';
+  assert (select count(*) from public.watchlist where user_id = 'aaaaaaaa-0000-4000-8000-000000000001') = 1, 'Ben''s delete did not touch Ana''s list';
   perform pg_temp.expect_error(format('select public.cancel_reservation(%L)', v_id), 'reservation_not_found');
 end $$;
 

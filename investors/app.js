@@ -1,9 +1,10 @@
 import { config } from './config.js';
-import { createSupabaseBackend, createPreviewBackend, AppError } from './core/index.js';
+import { createSupabaseBackend, createAdminBackend, createPreviewBackend, AppError } from './core/index.js';
 import { html, icon, toast } from './ui.js';
 import * as account from './screens/account.js';
 import { browse, offeringDetail } from './screens/investments.js';
 import { home, portfolio, activity, profile } from './screens/dashboard.js';
+import { listings, listingForm, users, userDetail } from './screens/admin.js';
 
 // A screen has: title, load(ctx, id) for its data, render(ctx, data) for its
 // markup, and mount(root, ctx, data) for its events. Only render and title are required.
@@ -17,7 +18,13 @@ const PRIVATE = {
   '/home': home, '/browse': browse, '/portfolio': portfolio,
   '/activity': activity, '/profile': profile, '/new-password': account.newPassword,
 };
-const TABS = [['home', 'Home'], ['browse', 'Browse'], ['portfolio', 'Portfolio'], ['activity', 'Activity'], ['profile', 'Profile']];
+// Shown only to admins. The database refuses these actions from anyone else.
+const ADMIN = {
+  '/admin/listings': listings, '/admin/listings/new': listingForm, '/admin/users': users,
+};
+const TABS = [['home', 'Home'], ['browse', 'Browse'], ['portfolio', 'Portfolio'], ['activity', 'Activity'], ['profile', 'Profile']]
+  .map(([key, label]) => [`/${key}`, label, key]);
+const ADMIN_TABS = [['/admin/listings', 'Listings', 'listings'], ['/admin/users', 'Users', 'users'], ['/home', 'My account', 'back']];
 
 const screenArea = document.getElementById('screen');
 const landing = { title: 'Investor portal', render: ((markup) => () => markup)(screenArea.innerHTML) };
@@ -27,16 +34,19 @@ const headerLinks = document.getElementById('header-links');
 // Links in Supabase emails come back as #access_token=...&type=recovery or
 // #error_code=... Read them before the Supabase client clears the address.
 const emailLink = new URLSearchParams(location.hash.startsWith('#/') ? '' : location.hash.slice(1));
-const backend = createBackend();
+const { backend, admin } = createBackends();
 
-const ctx = { backend, user: null, toast, go, reload: () => show({ keepScroll: true }), enterApp, leaveApp };
+const ctx = { backend, admin, user: null, isAdmin: false, toast, go, reload: () => show({ keepScroll: true }), enterApp, leaveApp };
 let wanted = null; // the private page someone asked for before logging in
 let latest = 0;
 
-function createBackend() {
-  if (!config.supabaseUrl) return createPreviewBackend(safeStorage());
+function createBackends() {
+  if (!config.supabaseUrl) return { backend: createPreviewBackend(safeStorage()) };
   const client = window.supabase.createClient(config.supabaseUrl, config.supabaseKey);
-  return createSupabaseBackend(client, { redirectTo: location.origin + location.pathname });
+  return {
+    backend: createSupabaseBackend(client, { redirectTo: location.origin + location.pathname }),
+    admin: createAdminBackend(client),
+  };
 }
 
 /** Some browsers block localStorage. The preview then lasts until the page closes. */
@@ -56,14 +66,19 @@ function go(to) {
   if (path() === to) show();
   else location.hash = to;
 }
-async function enterApp() {
+async function loadUser() {
   ctx.user = await backend.getUser();
+  ctx.isAdmin = Boolean(ctx.user) && await backend.isAdmin();
+}
+async function enterApp() {
+  await loadUser();
   const next = wanted || '/home';
   wanted = null;
   go(next);
 }
 function leaveApp() {
   ctx.user = null;
+  ctx.isAdmin = false;
   wanted = null;
   go('/');
 }
@@ -72,6 +87,11 @@ function find(current) {
   if (current === '/') return { screen: landing };
   if (PUBLIC[current]) return { screen: PUBLIC[current] };
   if (PRIVATE[current]) return { screen: PRIVATE[current], isPrivate: true };
+  if (current.startsWith('/admin/') && (ctx.isAdmin || !ctx.user)) {
+    if (ADMIN[current]) return { screen: ADMIN[current], isPrivate: true };
+    const [, section, id] = current.match(/^\/admin\/(listings|users)\/([\w-]+)$/) || [];
+    if (section) return { screen: section === 'listings' ? listingForm : userDetail, id, isPrivate: true };
+  }
   const match = current.match(/^\/browse\/([\w-]+)$/);
   if (match) return { screen: offeringDetail, id: match[1], isPrivate: true };
   return { screen: { title: 'Page not found', render: () => html`<h1>Page not found</h1><p><a href="#/">Go to the start</a></p>` } };
@@ -104,6 +124,7 @@ async function show({ keepScroll = false } = {}) {
     if (turn !== latest) return;
     if (error instanceof AppError && error.code === 'not_signed_in') {
       ctx.user = null;
+      ctx.isAdmin = false;
       show();
       return;
     }
@@ -138,10 +159,12 @@ let started = false;
 function drawFrame(current, inApp) {
   document.body.classList.toggle('in-app', Boolean(inApp));
   tabs.hidden = !inApp;
-  tabs.innerHTML = html`${TABS.map(([key, label]) => html`<a href="#/${key}"
-    ${current.split('/')[1] === key ? html`aria-current="page"` : ''}>${icon(key)}<span>${label}</span></a>`)}`;
+  const inAdmin = current.startsWith('/admin/');
+  tabs.classList.toggle('admin', inAdmin);
+  tabs.innerHTML = html`${(inAdmin ? ADMIN_TABS : TABS).map(([to, label, image]) => html`<a href="#${to}"
+    ${current === to || current.startsWith(`${to}/`) ? html`aria-current="page"` : ''}>${icon(image)}<span>${label}</span></a>`)}`;
   headerLinks.innerHTML = ctx.user
-    ? html`${!inApp && html`<a href="#/home">Your account</a>`}<button type="button" class="link" data-sign-out>Log out</button>`
+    ? html`${!inApp && html`<a href="#/home">Your account</a>`}${inApp && ctx.isAdmin && !inAdmin && html`<a href="#/admin/listings">Admin</a>`}<button type="button" class="link" data-sign-out>Log out</button>`
     : html`<a href="#/login">Log in</a><a class="btn small-btn" href="#/create-account">Create account</a>`;
 }
 
@@ -167,7 +190,7 @@ document.addEventListener('click', async (event) => {
 async function start() {
   document.getElementById('preview-bar').hidden = !backend.isPreview;
   try {
-    ctx.user = await backend.getUser();
+    await loadUser();
   } catch (error) {
     toast(error.message);
   }
@@ -183,6 +206,7 @@ async function start() {
   backend.onUserChange((user) => {
     if (user || !ctx.user) return;
     ctx.user = null;
+    ctx.isAdmin = false;
     show();
   });
   window.addEventListener('hashchange', () => show());

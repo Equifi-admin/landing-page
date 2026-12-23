@@ -6,11 +6,12 @@ Accounts and data are in the Supabase project `equifi-investors`.
 | Where | What |
 | --- | --- |
 | `investors/core/` | Accounts, investments, validation, formatting. No browser code, so a mobile app can share it. |
+| `investors/core/admin-backend.js` | What admins can do. |
 | `investors/screens/` | One object per screen: `load`, `render`, `mount`. |
 | `investors/app.js` | Moves between screens and keeps track of who is signed in. |
 | `investors/config.js` | Supabase address and publishable key. Empty both to run in preview mode. |
 | `investors/lib/supabase.js` | `@supabase/supabase-js` 2.121.0, copied unchanged from npm (`dist/umd/supabase.js`). |
-| `supabase/` | Database tables, access rules, example listings and a test of the rules. |
+| `supabase/` | Database tables, access rules, example listings and tests of the rules. |
 
 Try it: `python3 -m http.server` in the repository, then open `http://localhost:8000/investors/`.
 Test it: `node --test`
@@ -26,9 +27,19 @@ Test it: `node --test`
 5. **Legal review.** Reservations are requests with no payment, but asking for interest in a security can still be regulated.
 6. Remove the `noindex` line in `investors/index.html` and link to the portal from the homepage.
 
-## Everyday jobs in Supabase
+## Admin area
 
-- **Add a listing:** Table Editor > `offerings` > Insert. Money is in cents and yields are in basis points (450 is 4.5%).
-  Keep `status` as `draft` until it is ready, then `coming_soon` or `open`.
-- **Remove the examples:** delete the rows where `is_sample` is true.
-- **Record an investment or payment:** add rows to `holdings` and `transactions`. Investors can read these but never change them.
+Admins see an **Admin** link at the top of the portal, which opens `/investors/#/admin/listings`. There they can:
+
+- Add, edit, publish and delete listings, with a photo. New listings start as drafts.
+- See every user's details, investments and reservations. Suspend or restore an account, and add or remove admins.
+- Record purchases, sales, income and fees for an investor. Holdings and shares left are worked out from these records. No money moves.
+
+Every action is checked by the database, so hiding the link is not what keeps others out. Changes are kept in the
+`audit_log` table, which can be read only in the Supabase dashboard.
+
+The first admin has to be added by hand, in Supabase's SQL Editor. After that, use **Make admin** in the portal:
+
+```sql
+insert into public.admins select id from auth.users where email = 'name@example.com';
+```

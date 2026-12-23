@@ -46,6 +46,7 @@ export function summarize({ holdings, transactions, reservations }) {
 export function buildActivity({ transactions, reservations }) {
   const items = transactions.map((t) => ({
     id: t.id, kind: t.kind, date: t.occurredOn, offeringId: t.offeringId, amountCents: t.amountCents,
+    shares: t.shares,
   }));
   for (const r of reservations) {
     const base = { offeringId: r.offeringId, amountCents: r.shares * r.sharePriceCents, shares: r.shares };

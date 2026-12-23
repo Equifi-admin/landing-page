@@ -41,6 +41,40 @@ export function validateProfile({ fullName, phone, state }) {
   return errors;
 }
 
+/** "1,250.50" becomes 125050 cents. Returns null when it isn't an amount of money. */
+export function parseDollars(text) {
+  const clean = String(text ?? '').trim().replace(/^\$/, '').replace(/,/g, '');
+  if (!/^\d{1,12}(\.\d{1,2})?$/.test(clean)) return null;
+  const [dollars, cents = ''] = clean.split('.');
+  return Number(dollars) * 100 + Number(cents.padEnd(2, '0'));
+}
+
+const isCount = (value, min = 1) => Number.isInteger(value) && value >= min && value <= 2147483647;
+
+export function validateOffering(offering) {
+  const errors = {};
+  if (!offering.name) errors.name = 'Enter a name.';
+  else if (offering.name.length > 120) errors.name = 'Use 120 characters or fewer.';
+  if (!offering.location) errors.location = 'Enter a location.';
+  if (!offering.summary) errors.summary = 'Enter a one-line summary.';
+  if (!(offering.sharePriceCents > 0)) errors.sharePrice = 'Enter a price, such as 25 or 25.50.';
+  if (!isCount(offering.totalShares)) errors.totalShares = 'Enter a whole number.';
+  if (!isCount(offering.minShares)) errors.minShares = 'Enter a whole number.';
+  else if (offering.minShares > offering.totalShares) errors.minShares = 'This is more than the total number of shares.';
+  if (offering.targetYieldBps !== null && !isCount(offering.targetYieldBps, 0)) errors.targetYield = 'Enter a percentage, such as 4.5, or leave it empty.';
+  if (offering.termMonths !== null && !isCount(offering.termMonths)) errors.termMonths = 'Enter a number of months, or leave it empty.';
+  return errors;
+}
+
+export function validateTransaction({ offeringId, kind, amountCents, shares, occurredOn }) {
+  const errors = {};
+  if (!offeringId) errors.offeringId = 'Choose an investment.';
+  if (!(amountCents > 0)) errors.amount = 'Enter an amount, such as 250 or 250.50.';
+  if (['purchase', 'sale'].includes(kind) && !isCount(shares)) errors.shares = 'Enter a whole number of shares.';
+  if (!occurredOn) errors.occurredOn = 'Choose a date.';
+  return errors;
+}
+
 export function validateShares(shares, offering) {
   const available = offering.totalShares - offering.reservedShares;
   if (!Number.isInteger(shares) || shares < 1) return { shares: 'Enter a whole number of shares.' };

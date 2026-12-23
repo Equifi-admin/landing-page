@@ -5,7 +5,7 @@ import { readFileSync } from 'node:fs';
 import {
   AppError, toAppError, formatCents, formatDate, formatTerm, formatPercent, validateSignUp, validatePassword,
   validateShares, filterOfferings, fundedPercent, canReserve, summarize, buildActivity, createPreviewBackend,
-  createSupabaseBackend,
+  createSupabaseBackend, parseDollars, validateOffering, validateTransaction,
 } from '../investors/core/index.js';
 import { sampleOfferings } from '../investors/core/sample-offerings.js';
 
@@ -100,4 +100,21 @@ test('the database seed matches the sample listings', () => {
     assert.ok(seed.includes(`'${o.id}', '${o.name}'`), o.name);
     assert.ok(seed.includes(`${o.sharePriceCents}, ${o.totalShares}, ${o.reservedShares}, ${o.minShares}`), o.name);
   }
+});
+
+test('reads amounts of money without rounding errors', () => {
+  assert.equal(parseDollars('$1,250.50'), 125050);
+  assert.equal(parseDollars('19.9'), 1990);
+  assert.equal(parseDollars('0.29'), 29);
+  for (const bad of ['', '-5', '1.234', 'ten', null]) assert.equal(parseDollars(bad), null);
+});
+
+test('checks listings and records before saving', () => {
+  const [house] = sampleOfferings;
+  assert.deepEqual(validateOffering(house), {});
+  assert.deepEqual(validateOffering({ ...house, targetYieldBps: null, termMonths: null }), {});
+  assert.deepEqual(Object.keys(validateOffering({ ...house, name: '', minShares: 99999, targetYieldBps: NaN })), ['name', 'minShares', 'targetYield']);
+  const record = { offeringId: 'x', kind: 'distribution', amountCents: 100, shares: null, occurredOn: '2026-12-01' };
+  assert.deepEqual(validateTransaction(record), {});
+  assert.ok(validateTransaction({ ...record, kind: 'purchase' }).shares);
 });
