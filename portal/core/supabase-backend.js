@@ -24,7 +24,18 @@ export function createSupabaseBackend(client, { redirectTo } = {}) {
     return result.data;
   };
   const rows = async (request) => (await run(request)).map(camel);
-  const toUser = (user) => (user ? { id: user.id, email: user.email } : null);
+  // Supabase leaves the "+" off phone numbers.
+  const toUser = (user) => (user ? {
+    id: user.id, email: user.email, phone: user.phone && user.phone_confirmed_at ? `+${user.phone}` : null,
+  } : null);
+  const checkCode = async (type, { phone, code }) => {
+    try {
+      await run(client.auth.verifyOtp({ type, phone, token: code }));
+    } catch (error) {
+      throw error.code === 'link_expired' ? new AppError('bad_code') : error;
+    }
+  };
+  let textCodes; // whether Supabase can text codes, once known
   const currentUser = async () => {
     const { session } = await run(client.auth.getSession());
     if (!session) throw new AppError('not_signed_in');
@@ -34,6 +45,7 @@ export function createSupabaseBackend(client, { redirectTo } = {}) {
   return {
     isPreview: false,
 
+    /** A user is { id, email, phone }. The phone is null until it is verified. */
     async getUser() {
       const { session } = await run(client.auth.getSession());
       return toUser(session?.user);
@@ -55,6 +67,31 @@ export function createSupabaseBackend(client, { redirectTo } = {}) {
     },
     async signIn({ email, password }) {
       await run(client.auth.signInWithPassword({ email: email.trim(), password }));
+    },
+    /** True once phone login is switched on in Supabase, with codes required. */
+    async canTextCodes() {
+      if (textCodes !== undefined) return textCodes;
+      try {
+        const response = await fetch(`${client.supabaseUrl}/auth/v1/settings`, { headers: { apikey: client.supabaseKey } });
+        if (!response.ok) return false;
+        const settings = await response.json();
+        textCodes = Boolean(settings.external.phone && !settings.phone_autoconfirm);
+        return textCodes;
+      } catch {
+        return false;
+      }
+    },
+    /** Texts a code if the number is verified on an account. Never says whether it is. */
+    async sendLoginCode(phone) {
+      const { error } = await client.auth.signInWithOtp({ phone, options: { shouldCreateUser: false } });
+      if (error && error.code !== 'otp_disabled') throw toAppError(error); // otp_disabled: no such number
+    },
+    logInWithCode: (values) => checkCode('sms', values),
+    async sendPhoneCode(phone) { await run(client.auth.updateUser({ phone })); },
+    verifyPhone: (values) => checkCode('phone_change', values),
+    async removePhone() {
+      await run(client.rpc('remove_my_phone'));
+      await run(client.auth.refreshSession());
     },
     async signOut() {
       await run(client.auth.signOut({ scope: 'local' }));

@@ -5,7 +5,7 @@ import { readFileSync } from 'node:fs';
 import {
   AppError, toAppError, formatCents, formatDate, formatTerm, formatPercent, validateSignUp, validatePassword,
   validateShares, filterOfferings, fundedPercent, canReserve, summarize, buildActivity, createPreviewBackend,
-  createSupabaseBackend, withCache, parseDollars, validateOffering, validateTransaction,
+  createSupabaseBackend, withCache, parseDollars, parsePhone, formatPhone, validateOffering, validateTransaction,
 } from '../portal/core/index.js';
 import { sampleOfferings } from '../portal/core/sample-offerings.js';
 
@@ -97,6 +97,30 @@ test('the example bank connects once, disconnects, and is not shared', async () 
   assert.deepEqual(await createPreviewBackend(memory()).listBanks(), []);
   await backend.disconnectBank(banks[0].id);
   assert.deepEqual(await backend.listBanks(), []);
+});
+
+test('reads phone numbers', () => {
+  for (const text of ['305 555 0100', '(305) 555-0100', '1-305-555-0100', '+1 305.555.0100']) {
+    assert.equal(parsePhone(text), '+13055550100');
+  }
+  assert.equal(parsePhone('+44 20 7946 0958'), '+442079460958');
+  for (const bad of ['', null, '555 0100', '105 555 0100', '+1 555', '305 555 0100 x2', '305-555-01000']) assert.equal(parsePhone(bad), null);
+  assert.equal(formatPhone('+13055550100'), '(305) 555-0100');
+  assert.equal(formatPhone('+442079460958'), '+442079460958');
+});
+
+test('preview phone: verify, log in with a code, remove', async () => {
+  const backend = createPreviewBackend(memory());
+  const phone = '+13055550100';
+  await backend.signUp(person);
+  await assert.rejects(backend.verifyPhone({ phone, code: '000000' }), code('bad_code'));
+  await backend.verifyPhone({ phone, code: '123456' });
+  assert.equal((await backend.getUser()).phone, phone);
+  await backend.signOut();
+  await backend.logInWithCode({ phone, code: '123456' });
+  await backend.removePhone();
+  await backend.signOut();
+  await assert.rejects(backend.logInWithCode({ phone, code: '123456' }), code('bad_code'));
 });
 
 test('both backends offer the same methods', () => {

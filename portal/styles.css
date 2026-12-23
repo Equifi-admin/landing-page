@@ -99,6 +99,9 @@ progress::-webkit-progress-bar{background:var(--line)}
 progress::-webkit-progress-value{background:var(--brand);border-radius:0 4px 4px 0}
 progress::-moz-progress-bar{background:var(--brand);border-radius:0 4px 4px 0}
 
+.link.underline{color:var(--brand);text-decoration:underline}
+.link.underline:disabled{color:var(--muted);text-decoration:none;cursor:default}
+
 /* Content */
 .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius)}
 .card-body{padding:1.1rem}
@@ -155,6 +158,8 @@ dd{font-weight:600}
 .empty{color:var(--muted);border:1px dashed var(--line-strong);border-radius:var(--radius);padding:1.25rem;grid-column:1/-1}
 section>p>.btn{margin-top:1rem}
 #banks>p+p{margin-top:.8rem}
+#phone-steps{margin-top:1rem}
+#phone-steps [role=status]{margin-bottom:1rem}
 
 /* Landing */
 .hero{display:grid;gap:2.5rem;align-items:center;margin-top:1rem}

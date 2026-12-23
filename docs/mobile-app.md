@@ -28,6 +28,8 @@ Errors are `AppError`s with a `code` and a message you can show as it is.
 - **What to rewrite:** `ui.js`, `styles.css` and the `render` and `mount` parts of each screen.
 - **Admin:** keep it on the web. The app doesn't need `admin-backend.js`.
 - **Email links:** add `equifi://auth` to Redirect URLs in Supabase, and handle the link in the app.
+- **Phone login:** show it when `backend.canTextCodes()` is true. `sendLoginCode` and `logInWithCode` log in;
+  `sendPhoneCode` and `verifyPhone` add a number to an account. All take the number from `parsePhone(text)`.
 - **App stores:** Apple requires account deletion inside the app. `backend.deleteAccount()` covers it.
 - **Swift, Kotlin or Flutter:** use Supabase's own library for that language. Tables, access rules and the functions
   `reserve_shares`, `cancel_reservation` and `delete_my_account` are shared; only the code in `core/` would be rewritten.

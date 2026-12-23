@@ -5,6 +5,7 @@ import { html, icon, toast } from './ui.js';
 import * as account from './screens/account.js';
 import { browse, offeringDetail } from './screens/investments.js';
 import { home, portfolio, activity, profile } from './screens/dashboard.js';
+import { phoneLogin } from './screens/phone.js';
 import { connectBank } from './screens/banks.js';
 import { listings, listingForm, users, userDetail } from './screens/admin.js';
 
@@ -12,6 +13,7 @@ import { listings, listingForm, users, userDetail } from './screens/admin.js';
 // markup, and mount(root, ctx, data) for its events. Only render and title are required.
 const PUBLIC = {
   '/login': account.login,
+  '/login-code': phoneLogin,
   '/create-account': account.createAccount,
   '/check-email': account.checkEmail,
   '/forgot-password': account.forgotPassword,
@@ -133,7 +135,7 @@ async function show({ keepScroll = false } = {}) {
     location.replace('#/login');
     return;
   }
-  if (ctx.user && ['/login', '/create-account'].includes(current)) {
+  if (ctx.user && ['/login', '/login-code', '/create-account'].includes(current)) {
     location.replace('#/home');
     return;
   }

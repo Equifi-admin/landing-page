@@ -16,6 +16,7 @@ export const login = {
       ${field({ name: 'password', label: 'Password', type: 'password', autocomplete: 'current-password' })}
       ${formEnd('Log in')}
     </form>
+    <p id="code-login" hidden><a href="#/login-code">Log in with a texted code instead</a></p>
     <p><a href="#/forgot-password">Forgot your password?</a></p>
     <p>New to EquiFi? <a href="#/create-account">Create an account</a></p>
   </div>`,
@@ -24,6 +25,7 @@ export const login = {
       validate: validateSignIn,
       async submit(values) { await backend.signIn(values); await enterApp(); },
     });
+    backend.canTextCodes().then((available) => { root.querySelector('#code-login').hidden = !available; });
   },
 };
 

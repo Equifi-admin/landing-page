@@ -4,6 +4,7 @@ import { sampleOfferings } from './sample-offerings.js';
 import { availableShares } from './portfolio.js';
 
 const KEY = 'equifi-preview';
+const PREVIEW_CODE = '123456';
 const uuid = () => globalThis.crypto.randomUUID();
 const copy = (value) => JSON.parse(JSON.stringify(value));
 
@@ -25,7 +26,7 @@ export function createPreviewBackend(storage) {
   const listeners = new Set();
   const load = async () => JSON.parse((await storage.getItem(KEY)) || 'null') || { accounts: [], userId: null };
   const save = (db) => storage.setItem(KEY, JSON.stringify(db));
-  const toUser = (account) => (account ? { id: account.id, email: account.email } : null);
+  const toUser = (account) => (account ? { id: account.id, email: account.email, phone: account.phone || null } : null);
   const announce = (account) => listeners.forEach((listener) => listener(toUser(account)));
 
   /** Loads the signed-in account, lets `change` edit it, then saves. */
@@ -91,6 +92,28 @@ export function createPreviewBackend(storage) {
       await save(db);
       announce(account);
     },
+    async canTextCodes() { return true; },
+    async sendLoginCode() { /* No texts in preview mode. The code is always 123456. */ },
+    async logInWithCode({ phone, code }) {
+      const db = await load();
+      const account = db.accounts.find((a) => a.phone === phone);
+      if (!account || code !== PREVIEW_CODE) throw new AppError('bad_code');
+      db.userId = account.id;
+      await save(db);
+      announce(account);
+    },
+    sendPhoneCode: (phone) => withAccount((account, db) => {
+      if (db.accounts.some((a) => a !== account && a.phone === phone)) throw new AppError('phone_in_use');
+    }),
+    verifyPhone: ({ phone, code }) => withAccount((account) => {
+      if (code !== PREVIEW_CODE) throw new AppError('bad_code');
+      account.phone = phone;
+      account.profile.phone = phone;
+    }),
+    removePhone: () => withAccount((account) => {
+      account.phone = null;
+      account.profile.phone = '';
+    }),
     async signOut() {
       const db = await load();
       db.userId = null;
