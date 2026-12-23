@@ -17,7 +17,17 @@ const MESSAGES = {
   already_reserved: 'You already have a reservation here. Cancel it first to change the amount.',
   reservation_not_found: 'That reservation is no longer active.',
   account_has_investments: 'Your account has investment records, so it can’t be deleted here. Email info@equifi.info.',
-  not_found: 'We couldn’t find that investment.',
+  not_found: 'We couldn’t find that. It may have been removed.',
+  user_banned: 'This account is suspended. Email info@equifi.info.',
+  not_admin: 'Only admins can do that.',
+  own_account: 'You can’t do that to your own account.',
+  user_is_admin: 'Remove this person’s admin access first.',
+  cannot_be_admin: 'Only confirmed accounts that aren’t suspended can be admins.',
+  admin_account: 'Admin accounts can’t be deleted. Ask another admin to remove your admin access first.',
+  offering_in_use: 'Investors have records with this listing, so it can’t be removed. Set its status to Closed instead.',
+  below_taken_shares: 'Investors already hold or have reserved more shares than that.',
+  not_enough_held: 'That would sell more shares than this person held at the time.',
+  future_date: 'The date can’t be in the future.',
   unknown: 'Something went wrong. Please try again.',
 };
 

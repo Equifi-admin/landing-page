@@ -2,8 +2,8 @@ import { html, icon, field, bindForm, confirmDialog } from '../ui.js';
 import { formatCents, formatPercent, formatTerm, filterOfferings, fundedPercent, availableShares,
   canReserve, validateShares } from '../core/index.js';
 
-const KIND = { equity: 'Property shares', debt: 'Real estate loan' };
-const STATUS = { open: 'Open', coming_soon: 'Coming soon', closed: 'Closed' };
+export const KIND = { equity: 'Property shares', debt: 'Real estate loan' };
+export const STATUS = { open: 'Open', coming_soon: 'Coming soon', closed: 'Closed' };
 const count = (n) => n.toLocaleString('en-US');
 
 const DRAWINGS = {
@@ -37,8 +37,8 @@ export const offeringCard = (offering, saved) => html`<li class="card offering">
       <div><dt>Target yield</dt><dd>${offering.targetYieldBps == null ? 'Not set' : formatPercent(offering.targetYieldBps)}</dd></div>
       <div><dt>Term</dt><dd>${formatTerm(offering.termMonths)}</dd></div>
     </dl>
-    <progress max="100" value="${fundedPercent(offering)}" aria-label="Shares reserved"></progress>
-    <p class="small muted">${fundedPercent(offering)}% of shares reserved</p>
+    <progress max="100" value="${fundedPercent(offering)}" aria-label="Shares taken"></progress>
+    <p class="small muted">${fundedPercent(offering)}% of shares taken</p>
   </div></li>`;
 
 export function bindSaveButtons(root, { backend, toast }, onChange = () => {}) {
@@ -133,8 +133,7 @@ export const offeringDetail = {
           <div><dt>Target yield</dt><dd>${offering.targetYieldBps == null ? 'Not set' : `${formatPercent(offering.targetYieldBps)} a year`}</dd></div>
           <div><dt>Offering size</dt><dd>${formatCents(offering.sharePriceCents * offering.totalShares)}</dd></div>
         </dl>
-        <h2>How it works</h2>
-        <p>${offering.description}</p>
+        ${offering.description && html`<h2>How it works</h2><p>${offering.description}</p>`}
         <h2>Risks to consider</h2>
         <ul>
           <li>You could lose some or all of the money you invest.</li>
@@ -144,7 +143,7 @@ export const offeringDetail = {
       </article>
       <aside class="card card-body reserve">
         <p class="price"><strong>${formatCents(offering.sharePriceCents)}</strong> per share</p>
-        <progress max="100" value="${fundedPercent(offering)}" aria-label="Shares reserved"></progress>
+        <progress max="100" value="${fundedPercent(offering)}" aria-label="Shares taken"></progress>
         <p class="small muted">${count(availableShares(offering))} of ${count(offering.totalShares)} shares left</p>
         ${reservation ? html`
           <p class="note">You reserved ${count(reservation.shares)} shares

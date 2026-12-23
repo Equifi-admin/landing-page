@@ -43,6 +43,7 @@ footer a{color:var(--text);margin:0 .5rem;display:inline-block;padding:.3rem 0}
   border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
 #tabs a{display:flex;flex-direction:column;align-items:center;gap:.15rem;padding:.5rem .2rem;font-size:.75rem;color:var(--muted);text-decoration:none}
 #tabs a[aria-current]{color:var(--brand);font-weight:700}
+#tabs.admin{grid-template-columns:repeat(3,1fr)}
 #tabs a:focus-visible{outline-offset:-3px}
 .in-app{--tabs:calc(64px + env(safe-area-inset-bottom))}
 @media(min-width:900px){
@@ -63,11 +64,15 @@ footer a{color:var(--text);margin:0 .5rem;display:inline-block;padding:.3rem 0}
 .btn.wide{width:100%}
 .btn.small-btn{min-height:44px;padding:.4rem 1rem}
 .actions{display:flex;flex-wrap:wrap;gap:.75rem;margin-top:1.25rem}
+.muted+form{margin-top:1rem}
 form+form{margin-top:2.5rem}
 form h2:not(:first-child){margin-top:2rem}
 .field{margin-bottom:1rem}
 label{display:block;font-weight:600;margin-bottom:.35rem}
 input:not([type=checkbox]),select{width:100%;min-height:48px;padding:.6rem .8rem;border-radius:10px;border:1px solid var(--line-strong);background:var(--sunken);color:var(--text);font:inherit}
+textarea{width:100%;min-height:8rem;padding:.6rem .8rem;border-radius:10px;border:1px solid var(--line-strong);background:var(--sunken);color:var(--text);font:inherit;resize:vertical}
+input[type=file]{padding:.55rem .8rem}
+.field img{max-width:240px;border-radius:10px;margin-bottom:.5rem}
 input[readonly]{color:var(--muted);border-style:dashed}
 ::placeholder{color:#93a1af;opacity:1}
 [aria-invalid=true]{border-color:var(--red)!important}
@@ -109,7 +114,7 @@ progress::-moz-progress-bar{background:var(--brand);border-radius:0 4px 4px 0}
 .badge.sample{background:var(--amber);border-color:var(--amber);color:#1c1400}
 .badge.open{color:var(--brand);border-color:var(--brand)}
 .facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(75px,1fr));gap:.8rem;margin:.9rem 0}
-.detail .facts{grid-template-columns:repeat(auto-fit,minmax(140px,1fr));border-block:1px solid var(--line);padding:1rem 0;margin:1.25rem 0}
+.detail .facts,.facts.wide{grid-template-columns:repeat(auto-fit,minmax(140px,1fr));border-block:1px solid var(--line);padding:1rem 0;margin:1.25rem 0}
 dt{font-size:.85rem;color:var(--muted)}
 dd{font-weight:600}
 .card progress{margin-bottom:.4rem}
@@ -136,6 +141,9 @@ dd{font-weight:600}
 .rows+p{margin-top:.8rem}
 .rows .end{text-align:right;font-variant-numeric:tabular-nums;flex:none}
 .rows .holding{flex-wrap:wrap}
+.rows .badges{margin:.35rem 0 0;flex-wrap:wrap}
+.badge.warn{color:var(--red);border-color:var(--red)}
+.badge.admin{color:var(--brand);border-color:var(--brand)}
 .empty{color:var(--muted);border:1px dashed var(--line-strong);border-radius:var(--radius);padding:1.25rem;grid-column:1/-1}
 section>p>.btn{margin-top:1rem}
 

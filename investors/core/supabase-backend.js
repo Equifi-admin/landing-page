@@ -1,7 +1,7 @@
 import { AppError, toAppError } from './errors.js';
 
 // Database rows use snake_case; the app uses camelCase.
-const camel = (row) => Object.fromEntries(
+export const camel = (row) => Object.fromEntries(
   Object.entries(row).map(([key, value]) => [key.replace(/_([a-z])/g, (_, c) => c.toUpperCase()), value]),
 );
 const PROFILE_COLUMNS = {
@@ -74,6 +74,11 @@ export function createSupabaseBackend(client, { redirectTo } = {}) {
     async deleteAccount() {
       await run(client.rpc('delete_my_account'));
       await run(client.auth.signOut({ scope: 'local' }));
+    },
+
+    /** Decides whether to show the admin area. The database checks again on every admin action. */
+    async isAdmin() {
+      return Boolean(await run(client.rpc('is_admin')));
     },
 
     async getProfile() {

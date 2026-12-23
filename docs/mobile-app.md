@@ -26,6 +26,7 @@ Errors are `AppError`s with a `code` and a message you can show as it is.
 
 - **Screens:** each web screen has one job and loads its own data, so it maps to one native screen. The five tabs are the tab bar.
 - **What to rewrite:** `ui.js`, `styles.css` and the `render` and `mount` parts of each screen.
+- **Admin:** keep it on the web. The app doesn't need `admin-backend.js`.
 - **Email links:** add `equifi://auth` to Redirect URLs in Supabase, and handle the link in the app.
 - **App stores:** Apple requires account deletion inside the app. `backend.deleteAccount()` covers it.
 - **Swift, Kotlin or Flutter:** use Supabase's own library for that language. Tables, access rules and the functions
