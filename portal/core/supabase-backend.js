@@ -1,4 +1,5 @@
 import { AppError, toAppError } from './errors.js';
+import { createExampleBanks } from './example-banks.js';
 
 // Database rows use snake_case; the app uses camelCase.
 export const camel = (row) => Object.fromEntries(
@@ -123,5 +124,7 @@ export function createSupabaseBackend(client, { redirectTo } = {}) {
 
     listHoldings: () => rows(client.from('holdings').select('*')),
     listTransactions: () => rows(client.from('transactions').select('*').order('occurred_on', { ascending: false })),
+
+    ...createExampleBanks(),
   };
 }

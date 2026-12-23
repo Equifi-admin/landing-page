@@ -88,6 +88,17 @@ test('preview accounts: sign up, reserve, cancel, log out, log in, delete', asyn
   await assert.rejects(backend.signIn(person), code('invalid_credentials'));
 });
 
+test('the example bank connects once, disconnects, and is not shared', async () => {
+  const backend = createPreviewBackend(memory());
+  await backend.connectBank();
+  await backend.connectBank();
+  const banks = await backend.listBanks();
+  assert.equal(banks.length, 1);
+  assert.deepEqual(await createPreviewBackend(memory()).listBanks(), []);
+  await backend.disconnectBank(banks[0].id);
+  assert.deepEqual(await backend.listBanks(), []);
+});
+
 test('both backends offer the same methods', () => {
   const real = Object.keys(createSupabaseBackend({}));
   const preview = Object.keys(createPreviewBackend(memory())).filter((name) => name !== 'toggleExamplePortfolio');
