@@ -4,7 +4,7 @@ import { sampleOfferings } from './sample-offerings.js';
 import { availableShares } from './portfolio.js';
 
 const KEY = 'equifi-preview';
-const PREVIEW_CODE = '123456';
+const PREVIEW_CODE = '12345678';
 const uuid = () => globalThis.crypto.randomUUID();
 const copy = (value) => JSON.parse(JSON.stringify(value));
 
@@ -93,7 +93,7 @@ export function createPreviewBackend(storage) {
       announce(account);
     },
     async canTextCodes() { return true; },
-    async sendLoginCode() { /* No texts in preview mode. The code is always 123456. */ },
+    async sendLoginCode() { /* No texts in preview mode. The code is always 12345678. */ },
     async logInWithCode({ phone, code }) {
       const db = await load();
       const account = db.accounts.find((a) => a.phone === phone);

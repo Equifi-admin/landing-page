@@ -56,8 +56,10 @@ export function parsePhone(text) {
 export function validatePhone(text) {
   return parsePhone(text) ? {} : { phone: 'Enter a mobile number, such as 305 555 0100. Start with + and the country code if it’s outside the US.' };
 }
+/** Must match the code length set in the Twilio Verify service. */
+export const CODE_LENGTH = 8;
 export function validateCode(code) {
-  return /^\d{6}$/.test(code) ? {} : { code: 'Enter the 6 digits from the text message.' };
+  return /^\d+$/.test(code) && code.length === CODE_LENGTH ? {} : { code: `Enter the ${CODE_LENGTH} digits from the text message.` };
 }
 
 /** "1,250.50" becomes 125050 cents. Returns null when it isn't an amount of money. */

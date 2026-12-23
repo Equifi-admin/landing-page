@@ -40,11 +40,12 @@ with an email. The portal shows all of this only while phone login is on in Supa
 1. Open an account with a text message provider that Supabase supports. Twilio Verify is the simplest for US numbers: you don't
    buy a number or register with phone carriers. In December 2026 it cost $0.05 per accepted code plus $0.0083 per text.
 2. In Supabase, open Authentication > Sign In / Providers > Phone. Switch it on, enter the provider's details, and keep
-   **Enable phone confirmations** on. The portal ignores phone login when confirmations are off. Keep codes at 6 digits.
+   **Enable phone confirmations** on. The portal ignores phone login when confirmations are off. In the Twilio Verify
+   service, keep the code length at 8, or change `CODE_LENGTH` in `portal/core/validation.js` to match.
 3. Under Authentication > Rate Limits, set how many texts an hour you're willing to pay for.
 
 To try it before you have a provider, enter any text as the provider's details and add a test number under **Test Phone Numbers
-and OTPs**, such as `13055550100=` and six digits. Nothing is sent to it. Anyone who knows the number and code can log in to
+and OTPs**, such as `13055550100=` and eight digits. Nothing is sent to it. Anyone who knows the number and code can log in to
 the account that verified it, so choose an unusual code, set an early end date, and never verify it on an admin account.
 
 A phone number can be stolen by moving it to another SIM card, so admins should keep using a password only.
