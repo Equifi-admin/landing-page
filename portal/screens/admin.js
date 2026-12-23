@@ -1,5 +1,5 @@
 import { html, field, bindForm, confirmDialog, attempt, showErrors } from '../ui.js';
-import { AppError, formatCents, formatDate, fundedPercent, parseDollars, validateOffering, validateTransaction } from '../core/index.js';
+import { AppError, formatCents, formatDate, formatPhone, fundedPercent, parseDollars, validateOffering, validateTransaction } from '../core/index.js';
 import { shrinkPhoto } from '../photo.js';
 import { KIND, STATUS } from './investments.js';
 
@@ -186,7 +186,7 @@ export const userDetail = {
       ${userBadges(user)}
       <dl class="facts wide">
         <div><dt>Email</dt><dd>${user.email}</dd></div>
-        <div><dt>Phone</dt><dd>${user.phone || 'Not given'}</dd></div>
+        <div><dt>Phone</dt><dd>${user.phone ? formatPhone(user.phone) : 'Not given'}${user.phoneVerified && html` <span class="badge open">Verified</span>`}</dd></div>
         <div><dt>State</dt><dd>${user.state || 'Not given'}</dd></div>
         <div><dt>Accredited</dt><dd>${ACCREDITED[user.accredited]}</dd></div>
         <div><dt>Goal</dt><dd>${GOAL[user.goal]}</dd></div>

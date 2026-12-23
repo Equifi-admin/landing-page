@@ -2,6 +2,7 @@ import { html, bindForm, field, confirmDialog } from '../ui.js';
 import { formatCents, formatDate, summarize, buildActivity, canReserve, validateProfile, validatePassword,
   PASSWORD_MIN, US_STATES } from '../core/index.js';
 import { offeringCard, bindSaveButtons, bindCancelButtons } from './investments.js';
+import { bindPhone, phoneSection } from './phone.js';
 import { bankSection, bindBanks, loadBanks } from './banks.js';
 
 async function loadPortfolio({ backend }) {
@@ -119,17 +120,20 @@ export const activity = {
 export const profile = {
   title: 'Profile',
   async load(ctx) {
-    const [details, banks] = await Promise.all([ctx.backend.getProfile(), loadBanks(ctx)]);
-    return { details, banks };
+    const { backend } = ctx;
+    const [details, banks, canText, user] = await Promise.all([
+      backend.getProfile(), loadBanks(ctx), backend.canTextCodes(), backend.getUser(),
+    ]);
+    return { details, banks, canText, verifiedPhone: user?.phone };
   },
-  render: ({ backend, user }, { details: p, banks }) => html`<div class="medium">
+  render: ({ backend, user }, { details: p, banks, canText, verifiedPhone }) => html`<div class="medium">
     <h1>Profile</h1>
     <form id="details" novalidate>
       <h2>Your details</h2>
       ${field({ name: 'fullName', label: 'Full name', value: p.fullName, autocomplete: 'name' })}
       ${field({ name: 'email', label: 'Email', type: 'email', value: user.email, readonly: true, hint: 'To change your email, write to info@equifi.info.' })}
       <div class="pair">
-        ${field({ name: 'phone', label: 'Phone (optional)', type: 'tel', value: p.phone, autocomplete: 'tel' })}
+        ${!canText && field({ name: 'phone', label: 'Phone (optional)', type: 'tel', value: p.phone, autocomplete: 'tel' })}
         ${field({ name: 'state', label: 'State', value: p.state, options: [['', 'Choose'], ...US_STATES.map((s) => [s, s])], autocomplete: 'address-level1' })}
       </div>
       <h2>Investing</h2>
@@ -140,6 +144,7 @@ export const profile = {
       <p class="form-status" role="alert"></p>
       <button class="btn" type="submit">Save changes</button>
     </form>
+    ${canText && phoneSection(verifiedPhone)}
     ${bankSection(banks)}
     <form id="password-form" novalidate>
       <h2>Password</h2>
@@ -155,13 +160,15 @@ export const profile = {
       ${backend.isPreview && html`<p class="small muted">Preview accounts exist only in this browser.</p>`}
     </section>
   </div>`,
-  mount(root, ctx, { banks }) {
+  mount(root, ctx, { details, banks, verifiedPhone }) {
     const { backend, toast } = ctx;
+    bindPhone(root, ctx, { verifiedPhone, contactPhone: details.phone });
     bindBanks(root, ctx, banks);
     bindForm(root.querySelector('#details'), {
       read: (form) => {
         const { email, ...values } = Object.fromEntries(new FormData(form));
-        return { ...values, fullName: values.fullName.trim(), phone: values.phone.trim(), notifyOfferings: form.elements.notifyOfferings.checked };
+        if ('phone' in values) values.phone = values.phone.trim();
+        return { ...values, fullName: values.fullName.trim(), notifyOfferings: form.elements.notifyOfferings.checked };
       },
       validate: validateProfile,
       async submit(values) { await backend.updateProfile(values); toast('Profile saved.'); },

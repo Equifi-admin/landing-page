@@ -41,6 +41,25 @@ export function validateProfile({ fullName, phone, state }) {
   return errors;
 }
 
+/**
+ * "(305) 555-0100" becomes "+13055550100". Without a "+" it is read as a US number.
+ * Returns null when it isn't a phone number.
+ */
+export function parsePhone(text) {
+  const value = String(text ?? '').trim();
+  if (!/^\+?[\d\s().-]+$/.test(value)) return null;
+  const digits = value.replace(/\D/g, '');
+  if (value.startsWith('+') && !digits.startsWith('1')) return /^[2-9]\d{7,14}$/.test(digits) ? `+${digits}` : null;
+  const us = /^1?([2-9]\d{2}[2-9]\d{6})$/.exec(digits);
+  return us ? `+1${us[1]}` : null;
+}
+export function validatePhone(text) {
+  return parsePhone(text) ? {} : { phone: 'Enter a mobile number, such as 305 555 0100. Start with + and the country code if it’s outside the US.' };
+}
+export function validateCode(code) {
+  return /^\d{6}$/.test(code) ? {} : { code: 'Enter the 6 digits from the text message.' };
+}
+
 /** "1,250.50" becomes 125050 cents. Returns null when it isn't an amount of money. */
 export function parseDollars(text) {
   const clean = String(text ?? '').trim().replace(/^\$/, '').replace(/,/g, '');

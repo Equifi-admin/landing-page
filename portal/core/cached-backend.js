@@ -1,5 +1,5 @@
 const READS = ['getProfile', 'listOfferings', 'getOffering', 'listSavedIds', 'listReservations', 'listHoldings', 'listTransactions', 'listBanks'];
-const NEITHER = ['getUser', 'isAdmin', 'onUserChange'];
+const NEITHER = ['getUser', 'isAdmin', 'onUserChange', 'canTextCodes'];
 
 /**
  * Remembers what a backend returned for a short time, so moving between

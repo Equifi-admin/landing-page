@@ -21,6 +21,12 @@ export function formatDate(value) {
   }).format(new Date(value));
 }
 
+/** "+13055550100" becomes "(305) 555-0100". Numbers outside the US stay as they are. */
+export function formatPhone(phone) {
+  const us = /^\+1(\d{3})(\d{3})(\d{4})$/.exec(phone);
+  return us ? `(${us[1]}) ${us[2]}-${us[3]}` : phone;
+}
+
 export function formatTerm(months) {
   if (!months) return 'Open-ended';
   if (months % 12) return `${months} months`;

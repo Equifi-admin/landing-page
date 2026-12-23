@@ -32,6 +32,23 @@ python3 -m http.server    # then open http://localhost:8000/investors/
 5. **Legal review.** Reservations are requests with no payment, but asking for interest in a security can still be regulated.
 6. Remove the `noindex` line in `portal/index.html`, build, and link to the portal from the homepage.
 
+## Phone numbers
+
+People verify a phone number in their profile. After that, they can log in with a texted code. Accounts still start
+with an email. The portal shows all of this only while phone login is on in Supabase, so it can be switched on or off there:
+
+1. Open an account with a text message provider that Supabase supports. Twilio Verify is the simplest for US numbers: you don't
+   buy a number or register with phone carriers. In December 2026 it cost $0.05 per accepted code plus $0.0083 per text.
+2. In Supabase, open Authentication > Sign In / Providers > Phone. Switch it on, enter the provider's details, and keep
+   **Enable phone confirmations** on. The portal ignores phone login when confirmations are off. Keep codes at 6 digits.
+3. Under Authentication > Rate Limits, set how many texts an hour you're willing to pay for.
+
+To try it before you have a provider, enter any text as the provider's details and add a test number under **Test Phone Numbers
+and OTPs**, such as `13055550100=` and six digits. Nothing is sent to it. Anyone who knows the number and code can log in to
+the account that verified it, so choose an unusual code, set an early end date, and never verify it on an admin account.
+
+A phone number can be stolen by moving it to another SIM card, so admins should keep using a password only.
+
 ## Bank accounts
 
 The screens under Profile are ready, but no provider is connected. Investors see "coming soon". Admins can click through
