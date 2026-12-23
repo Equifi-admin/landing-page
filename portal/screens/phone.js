@@ -1,5 +1,5 @@
 import { html, field, bindForm, confirmDialog, attempt } from '../ui.js';
-import { parsePhone, formatPhone, validatePhone, validateCode } from '../core/index.js';
+import { parsePhone, formatPhone, validatePhone, validateCode, CODE_LENGTH } from '../core/index.js';
 
 const RESEND_AFTER_MS = 60 * 1000; // Supabase refuses a second code sooner than this
 
@@ -9,8 +9,8 @@ const phoneForm = (value, wide) => html`<form novalidate>
   <button class="btn${wide ? ' wide' : ' secondary'}" type="submit">Text me a code</button>
 </form>`;
 const codeForm = (sentMessage, action, wide, isPreview) => html`<form novalidate>
-  <p role="status">${sentMessage}${isPreview && ' In this preview no text is sent, and the code is 123456.'}</p>
-  ${field({ name: 'code', label: '6-digit code', inputmode: 'numeric', autocomplete: 'one-time-code', maxlength: 10 })}
+  <p role="status">${sentMessage}${isPreview && ' In this preview no text is sent, and the code is 12345678.'}</p>
+  ${field({ name: 'code', label: `${CODE_LENGTH}-digit code`, inputmode: 'numeric', autocomplete: 'one-time-code', maxlength: CODE_LENGTH + 4 })}
   <p class="form-status" role="alert"></p>
   <button class="btn${wide ? ' wide' : ''}" type="submit">${action}</button>
   <div class="actions"><button type="button" class="link underline" data-resend>Send a new code</button>
