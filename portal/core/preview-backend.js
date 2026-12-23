@@ -1,4 +1,5 @@
 import { AppError } from './errors.js';
+import { createExampleBanks } from './example-banks.js';
 import { sampleOfferings } from './sample-offerings.js';
 import { availableShares } from './portfolio.js';
 
@@ -154,6 +155,8 @@ export function createPreviewBackend(storage) {
 
     listHoldings: () => withAccount((account) => account.holdings),
     listTransactions: () => withAccount((account) => account.transactions),
+
+    ...createExampleBanks(),
 
     /** Preview only: fills or clears the portfolio, to show both states. */
     toggleExamplePortfolio: () => withAccount((account) => {

@@ -2,6 +2,7 @@ import { html, bindForm, field, confirmDialog } from '../ui.js';
 import { formatCents, formatDate, summarize, buildActivity, canReserve, validateProfile, validatePassword,
   PASSWORD_MIN, US_STATES } from '../core/index.js';
 import { offeringCard, bindSaveButtons, bindCancelButtons } from './investments.js';
+import { bankSection, bindBanks, loadBanks } from './banks.js';
 
 async function loadPortfolio({ backend }) {
   const [offerings, savedIds, holdings, transactions, reservations] = await Promise.all([
@@ -117,8 +118,11 @@ export const activity = {
 
 export const profile = {
   title: 'Profile',
-  load: ({ backend }) => backend.getProfile(),
-  render: ({ backend, user }, p) => html`<div class="medium">
+  async load(ctx) {
+    const [details, banks] = await Promise.all([ctx.backend.getProfile(), loadBanks(ctx)]);
+    return { details, banks };
+  },
+  render: ({ backend, user }, { details: p, banks }) => html`<div class="medium">
     <h1>Profile</h1>
     <form id="details" novalidate>
       <h2>Your details</h2>
@@ -136,6 +140,7 @@ export const profile = {
       <p class="form-status" role="alert"></p>
       <button class="btn" type="submit">Save changes</button>
     </form>
+    ${bankSection(banks)}
     <form id="password-form" novalidate>
       <h2>Password</h2>
       <input type="hidden" autocomplete="username" value="${user.email}">
@@ -150,8 +155,9 @@ export const profile = {
       ${backend.isPreview && html`<p class="small muted">Preview accounts exist only in this browser.</p>`}
     </section>
   </div>`,
-  mount(root, ctx) {
+  mount(root, ctx, { banks }) {
     const { backend, toast } = ctx;
+    bindBanks(root, ctx, banks);
     bindForm(root.querySelector('#details'), {
       read: (form) => {
         const { email, ...values } = Object.fromEntries(new FormData(form));

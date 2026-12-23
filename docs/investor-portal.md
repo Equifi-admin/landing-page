@@ -32,6 +32,16 @@ python3 -m http.server    # then open http://localhost:8000/investors/
 5. **Legal review.** Reservations are requests with no payment, but asking for interest in a security can still be regulated.
 6. Remove the `noindex` line in `portal/index.html`, build, and link to the portal from the homepage.
 
+## Bank accounts
+
+The screens under Profile are ready, but no provider is connected. Investors see "coming soon". Admins can click through
+with a made-up bank, which is kept only until the page reloads. To go live:
+
+1. Choose a provider, such as Plaid, and replace the methods from `portal/core/example-banks.js` in `supabase-backend.js`.
+   Keys and access tokens belong on a server, such as a Supabase Edge Function, never in the browser.
+2. In `portal/screens/banks.js`, open the provider's window where the example dialog is, and remove `canTry` and the "Example" label.
+3. Allow the provider's addresses in the Content Security Policy, and cover bank data in the privacy policy.
+
 ## Admin area
 
 Admins see an **Admin** link at the top of the portal, which opens `/investors/#/admin/listings`. There they can:

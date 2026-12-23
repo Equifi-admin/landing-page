@@ -72,7 +72,7 @@ footer a{color:var(--text);margin:0 .5rem;display:inline-block;padding:.3rem 0}
 .btn.small-btn{min-height:44px;padding:.4rem 1rem}
 .actions{display:flex;flex-wrap:wrap;gap:.75rem;margin-top:1.25rem}
 .muted+form{margin-top:1rem}
-form+form{margin-top:2.5rem}
+form+form,section+form{margin-top:2.5rem}
 form h2:not(:first-child){margin-top:2rem}
 .field{margin-bottom:1rem}
 label{display:block;font-weight:600;margin-bottom:.35rem}
@@ -154,6 +154,7 @@ dd{font-weight:600}
 .badge.admin{color:var(--brand);border-color:var(--brand)}
 .empty{color:var(--muted);border:1px dashed var(--line-strong);border-radius:var(--radius);padding:1.25rem;grid-column:1/-1}
 section>p>.btn{margin-top:1rem}
+#banks>p+p{margin-top:.8rem}
 
 /* Landing */
 .hero{display:grid;gap:2.5rem;align-items:center;margin-top:1rem}

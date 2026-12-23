@@ -1,4 +1,4 @@
-const READS = ['getProfile', 'listOfferings', 'getOffering', 'listSavedIds', 'listReservations', 'listHoldings', 'listTransactions'];
+const READS = ['getProfile', 'listOfferings', 'getOffering', 'listSavedIds', 'listReservations', 'listHoldings', 'listTransactions', 'listBanks'];
 const NEITHER = ['getUser', 'isAdmin', 'onUserChange'];
 
 /**

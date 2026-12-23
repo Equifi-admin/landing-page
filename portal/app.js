@@ -5,6 +5,7 @@ import { html, icon, toast } from './ui.js';
 import * as account from './screens/account.js';
 import { browse, offeringDetail } from './screens/investments.js';
 import { home, portfolio, activity, profile } from './screens/dashboard.js';
+import { connectBank } from './screens/banks.js';
 import { listings, listingForm, users, userDetail } from './screens/admin.js';
 
 // A screen has: title, load(ctx, id) for its data, render(ctx, data) for its
@@ -17,7 +18,7 @@ const PUBLIC = {
 };
 const PRIVATE = {
   '/home': home, '/browse': browse, '/portfolio': portfolio,
-  '/activity': activity, '/profile': profile, '/new-password': account.newPassword,
+  '/activity': activity, '/profile': profile, '/profile/connect-bank': connectBank, '/new-password': account.newPassword,
 };
 // Shown only to admins. The database refuses these actions from anyone else.
 const ADMIN = {
@@ -37,7 +38,7 @@ const headerLinks = document.getElementById('header-links');
 const emailLink = new URLSearchParams(location.hash.startsWith('#/') ? '' : location.hash.slice(1));
 const { backend, admin } = createBackends();
 
-const ctx = { backend, admin, user: null, isAdmin: false, toast, go, reload: () => show({ keepScroll: true }), enterApp, leaveApp };
+const ctx = { backend, admin, user: null, isAdmin: false, toast, go, reload: () => show({ keepScroll: true }), checkAdmin, enterApp, leaveApp };
 let wanted = null; // the private page someone asked for before logging in
 let latest = 0;
 let adminCheck = Promise.resolve();
@@ -79,6 +80,11 @@ async function loadUser() {
     if (isAdmin && drawn) drawFrame(...drawn);
   });
   adminCheck.catch(() => {}); // an admin page reports the problem; elsewhere the link just stays hidden
+}
+/** Waits until it is known whether this person is an admin. */
+async function checkAdmin() {
+  await adminCheck.catch(() => {}); // unknown counts as no
+  return ctx.isAdmin;
 }
 async function enterApp() {
   await loadUser();
