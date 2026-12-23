@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data: https://*.supabase.co; connect-src https://*.supabase.co; base-uri 'none'; form-action 'self'">
+  <title>Investor portal | EquiFi</title>
+  <meta name="description" content="Create an EquiFi account to browse real estate investments, reserve shares and follow your portfolio.">
+  <!-- Remove this line when the portal is ready for the public. -->
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#0a0e12">
+  <link rel="canonical" href="https://www.equifi.info/investors/">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath fill='%2305a66b' d='M8 56L50 20l42 36-8 9-34-29-34 29z'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="styles.css">
+  <script src="lib/supabase.js" defer></script>
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <p id="preview-bar" hidden><strong>Preview.</strong> Accounts and listings here aren’t real. Nothing leaves this browser.</p>
+
+  <header>
+    <a class="brand" href="#/"><span class="logo" aria-hidden="true">▲</span>EquiFi</a>
+    <div id="header-links"><a href="#/login">Log in</a><a class="btn small-btn" href="#/create-account">Create account</a></div>
+  </header>
+
+  <nav id="tabs" aria-label="Your account" hidden></nav>
+
+  <!-- The landing page. app.js swaps the contents of #screen for other screens. -->
+  <main id="screen">
+    <section class="hero">
+      <div>
+        <h1>Real estate investing, in one account</h1>
+        <p class="lead">Compare properties and real estate loans, reserve shares in the ones you like, and see everything you own in one place.</p>
+        <p class="actions"><a class="btn" href="#/create-account">Create account</a><a class="btn secondary" href="#/login">Log in</a></p>
+      </div>
+      <figure class="card glimpse">
+        <div class="card-body">
+          <p class="muted">Example portfolio</p>
+          <p class="big">$1,800</p>
+          <ul class="rows">
+            <li><span>Rental house</span><span>$1,000</span></li>
+            <li><span>Duplex</span><span>$500</span></li>
+            <li><span>Renovation loan</span><span>$300</span></li>
+          </ul>
+        </div>
+        <figcaption class="small muted">Invented figures, to show the layout.</figcaption>
+      </figure>
+    </section>
+
+    <section>
+      <h2>What you can do</h2>
+      <ul class="features">
+        <li><h3>Compare investments</h3><p>See the share price, term, target yield and risks of each one, laid out the same way.</p></li>
+        <li><h3>Reserve without paying</h3><p>A reservation tells us you’re interested. It takes no money, and you can cancel it at any time.</p></li>
+        <li><h3>Follow what you own</h3><p>Your shares, the income you’ve received and every change are listed in your account.</p></li>
+      </ul>
+    </section>
+
+    <section class="risk">
+      <h2>Before you invest</h2>
+      <p>Real estate can lose value. You could lose some or all of the money you invest, and shares may be hard to sell early. Target yields are goals, not promises.</p>
+      <p><a class="btn" href="#/create-account">Create account</a></p>
+    </section>
+  </main>
+
+  <noscript><p class="note">The investor portal needs JavaScript. Turn it on and reload the page.</p></noscript>
+
+  <footer>
+    <p>© 2026 Equifi LLC. Nothing here is an offer to sell securities or investment advice. Investing in private securities involves risk, including loss of principal.</p>
+    <p><a href="/">EquiFi home</a> <a href="/privacy.html">Privacy Policy</a> <a href="mailto:info@equifi.info">Contact</a></p>
+  </footer>
+  <div id="toast" role="status"></div>
+</body>
+</html>

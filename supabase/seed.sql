@@ -1,0 +1,11 @@
+-- Example listings, the same as investors/core/sample-offerings.js. Every one is
+-- marked is_sample, so the app labels it "Example" and nobody can reserve it.
+insert into public.offerings
+  (id, name, location, kind, property_type, summary, description, share_price_cents, total_shares, reserved_shares, min_shares, target_yield_bps, term_months, status, is_sample, created_at)
+values
+  ('00000000-0000-4000-8000-000000000001', 'Example rental house', 'Florida', 'equity', 'Single-family', 'A three-bedroom house rented to one household.', 'Investors would own shares in the company that holds the house. Rent left after costs would be shared out, and a sale would return any gain or loss.', 4000, 10000, 6200, 2, 400, 60, 'open', true, '2026-12-01T12:00:00Z'),
+  ('00000000-0000-4000-8000-000000000002', 'Example duplex', 'Georgia', 'equity', 'Multifamily', 'Two rented homes in one building.', 'With two tenants, one vacancy would not stop all of the income. Investors would share net rent and any gain or loss on sale.', 2500, 18000, 3100, 2, 450, 84, 'open', true, '2026-12-02T12:00:00Z'),
+  ('00000000-0000-4000-8000-000000000003', 'Example renovation loan', 'Texas', 'debt', 'Single-family', 'A short loan secured by a house under renovation.', 'Investors would fund part of a loan and receive interest while it is outstanding. If the borrower did not repay, recovery would depend on the value of the house.', 1000, 24000, 19800, 5, 700, 12, 'open', true, '2026-12-03T12:00:00Z'),
+  ('00000000-0000-4000-8000-000000000004', 'Example neighborhood shops', 'North Carolina', 'equity', 'Retail', 'A small row of shops leased to local businesses.', 'Commercial leases usually run longer than home leases, but an empty shop can take longer to fill. Investors would share net rent and any gain or loss on sale.', 5000, 30000, 0, 1, 550, 96, 'coming_soon', true, '2026-12-04T12:00:00Z'),
+  ('00000000-0000-4000-8000-000000000005', 'Example apartment loan', 'Arizona', 'debt', 'Multifamily', 'A loan secured by a small apartment building.', 'Investors would receive interest for a fixed term. The loan is fully reserved, so this shows how a closed listing looks.', 2000, 40000, 40000, 3, 625, 36, 'closed', true, '2026-12-05T12:00:00Z')
+on conflict (id) do nothing;

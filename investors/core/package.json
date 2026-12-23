@@ -1,0 +1,8 @@
+{
+  "name": "@equifi/core",
+  "version": "0.1.0",
+  "private": true,
+  "description": "EquiFi accounts, investments and rules, shared by the web portal and a future mobile app. No browser code.",
+  "type": "module",
+  "exports": "./index.js"
+}

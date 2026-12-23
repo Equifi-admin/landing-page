@@ -1,0 +1,103 @@
+// Run with: node --test
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import {
+  AppError, toAppError, formatCents, formatDate, formatTerm, formatPercent, validateSignUp, validatePassword,
+  validateShares, filterOfferings, fundedPercent, canReserve, summarize, buildActivity, createPreviewBackend,
+  createSupabaseBackend,
+} from '../investors/core/index.js';
+import { sampleOfferings } from '../investors/core/sample-offerings.js';
+
+const memory = () => {
+  const map = new Map();
+  return { getItem: (k) => map.get(k) ?? null, setItem: (k, v) => { map.set(k, v); } };
+};
+const person = { fullName: 'Ana Diaz', email: 'Ana@Example.com', password: 'correct horse', agree: true };
+const code = (expected) => (error) => error instanceof AppError && error.code === expected;
+
+test('formats money, dates and terms', () => {
+  assert.equal(formatCents(123456), '$1,234.56');
+  assert.equal(formatCents(100000), '$1,000');
+  assert.equal(formatPercent(450), '4.5%');
+  assert.equal(formatDate('2026-01-01'), 'Jan 1, 2026');
+  assert.equal(formatTerm(12), '1 year');
+  assert.equal(formatTerm(18), '18 months');
+});
+
+test('checks sign-up details', () => {
+  assert.deepEqual(validateSignUp(person), {});
+  assert.deepEqual(Object.keys(validateSignUp({})).sort(), ['agree', 'email', 'fullName', 'password']);
+  assert.ok(validatePassword('é'.repeat(40)).password, 'more than 72 bytes is refused');
+});
+
+test('checks share amounts', () => {
+  const offering = { totalShares: 10, reservedShares: 4, minShares: 2 };
+  assert.deepEqual(validateShares(6, offering), {});
+  for (const bad of [1, 7, 2.5, NaN]) assert.ok(validateShares(bad, offering).shares);
+});
+
+test('searches, filters and sorts offerings', () => {
+  assert.equal(filterOfferings(sampleOfferings, { search: 'LOAN texas' }).length, 1);
+  assert.equal(filterOfferings(sampleOfferings, { kind: 'debt' }).length, 2);
+  assert.equal(filterOfferings(sampleOfferings, { savedIds: [] }).length, 0);
+  assert.equal(filterOfferings(sampleOfferings, { sort: 'price' })[0].sharePriceCents, 1000);
+  assert.equal(fundedPercent({ reservedShares: 999, totalShares: 1000 }), 99, 'never rounds up to 100%');
+});
+
+test('example listings can be reserved only in preview mode', () => {
+  assert.equal(canReserve(sampleOfferings[0]), false);
+  assert.equal(canReserve(sampleOfferings[0], { preview: true }), true);
+});
+
+test('turns backend errors into messages', () => {
+  assert.equal(toAppError({ code: 'P0001', message: 'not_enough_shares' }).code, 'not_enough_shares');
+  assert.equal(toAppError({ code: 'otp_expired' }).code, 'link_expired');
+  assert.equal(toAppError(new TypeError('Failed to fetch')).code, 'network');
+  assert.equal(toAppError({ message: 'relation "secret" broke' }).message, new AppError('unknown').message);
+});
+
+test('preview accounts: sign up, reserve, cancel, log out, log in, delete', async () => {
+  const backend = createPreviewBackend(memory());
+  await backend.signUp(person);
+  await assert.rejects(backend.signUp(person), code('user_already_exists'));
+
+  const [house] = await backend.listOfferings();
+  const reservation = await backend.reserve(house.id, 5);
+  await assert.rejects(backend.reserve(house.id, 5), code('already_reserved'));
+  assert.equal((await backend.getOffering(house.id)).reservedShares, house.reservedShares + 5);
+  await backend.cancelReservation(reservation.id);
+  assert.equal((await backend.getOffering(house.id)).reservedShares, house.reservedShares);
+
+  await backend.toggleExamplePortfolio();
+  const data = {
+    holdings: await backend.listHoldings(), transactions: await backend.listTransactions(),
+    reservations: await backend.listReservations(),
+  };
+  assert.equal(summarize(data).investedCents, 180000);
+  assert.equal(summarize(data).reservedCents, 0);
+  assert.deepEqual(buildActivity(data).slice(0, 2).map((i) => i.kind).sort(), ['cancelled', 'reserved']);
+  await assert.rejects(backend.deleteAccount(), code('account_has_investments'));
+  await backend.toggleExamplePortfolio();
+
+  await backend.signOut();
+  await assert.rejects(backend.getProfile(), code('not_signed_in'));
+  await assert.rejects(backend.signIn({ ...person, password: 'wrong' }), code('invalid_credentials'));
+  await backend.signIn(person);
+  await backend.deleteAccount();
+  await assert.rejects(backend.signIn(person), code('invalid_credentials'));
+});
+
+test('both backends offer the same methods', () => {
+  const real = Object.keys(createSupabaseBackend({}));
+  const preview = Object.keys(createPreviewBackend(memory())).filter((name) => name !== 'toggleExamplePortfolio');
+  assert.deepEqual(preview.sort(), real.sort());
+});
+
+test('the database seed matches the sample listings', () => {
+  const seed = readFileSync(new URL('../supabase/seed.sql', import.meta.url), 'utf8');
+  for (const o of sampleOfferings) {
+    assert.ok(seed.includes(`'${o.id}', '${o.name}'`), o.name);
+    assert.ok(seed.includes(`${o.sharePriceCents}, ${o.totalShares}, ${o.reservedShares}, ${o.minShares}`), o.name);
+  }
+});
