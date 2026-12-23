@@ -74,6 +74,11 @@ begin
   assert (select count(*) from public.profiles) = 1, 'an admin''s own pages still show only their data';
   assert (select count(*) from public.reservations) = 0, 'same for reservations';
   assert (select active_reservations from public.admin_list_users() where id = ben) = 1;
+  assert (select count(*) from public.admin_list_users('BEN example')) = 1, 'search matches every word, in any case';
+  assert (select count(*) from public.admin_list_users('ben nobody')) = 0;
+  assert (select count(*) from public.admin_list_users('%')) = 0, 'symbols are searched for as they are';
+  assert (select count(*) from public.admin_list_users('', 1, 0)) = 1;
+  assert (select a.id <> b.id from public.admin_list_users('', 1, 0) a, public.admin_list_users('', 1, 1) b), 'pages do not overlap';
 
   details := '{"name":"New","location":"FL","kind":"equity","property_type":"Retail","summary":"s","description":"",
     "image_url":null,"share_price_cents":500,"total_shares":10,"min_shares":1,"target_yield_bps":null,

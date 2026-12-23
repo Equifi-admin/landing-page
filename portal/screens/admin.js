@@ -1,5 +1,6 @@
 import { html, field, bindForm, confirmDialog, attempt, showErrors } from '../ui.js';
 import { AppError, formatCents, formatDate, fundedPercent, parseDollars, validateOffering, validateTransaction } from '../core/index.js';
+import { shrinkPhoto } from '../photo.js';
 import { KIND, STATUS } from './investments.js';
 
 const count = (n) => n.toLocaleString('en-US');
@@ -67,7 +68,7 @@ export const listingForm = {
       ${field({ name: 'description', label: 'How it works', type: 'textarea', value: o.description })}
       ${o.imageUrl && html`<div class="field" id="current-photo"><img src="${o.imageUrl}" alt="Current photo">
         <label class="check"><input type="checkbox" name="removePhoto"><span>Remove this photo</span></label></div>`}
-      ${field({ name: 'photo', label: o.imageUrl ? 'Replace photo' : 'Photo (optional)', type: 'file', accept: 'image/jpeg,image/png,image/webp', hint: 'JPEG, PNG or WebP, up to 5 MB. Without a photo, a drawing is shown.' })}
+      ${field({ name: 'photo', label: o.imageUrl ? 'Replace photo' : 'Photo (optional)', type: 'file', accept: 'image/jpeg,image/png,image/webp', hint: 'JPEG, PNG or WebP. Large photos are made smaller for you. Without a photo, a drawing is shown.' })}
       <h2>Terms</h2>
       <div class="pair">
         ${field({ name: 'sharePrice', label: 'Share price ($)', value: o.sharePriceCents === null ? '' : (o.sharePriceCents / 100).toFixed(o.sharePriceCents % 100 ? 2 : 0), inputmode: 'decimal' })}
@@ -95,12 +96,12 @@ export const listingForm = {
         const errors = validateOffering(values);
         const [file] = form.elements.photo.files;
         if (file && !['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) errors.photo = 'Choose a JPEG, PNG or WebP file.';
-        else if (file?.size > 5 * 1024 * 1024) errors.photo = 'Choose a photo smaller than 5 MB.';
+        else if (file?.size > 30 * 1024 * 1024) errors.photo = 'Choose a photo smaller than 30 MB.';
         return errors;
       },
       async submit(values) {
         const [file] = form.elements.photo.files;
-        const imageUrl = file ? await admin.uploadPhoto(file) : values.imageUrl;
+        const imageUrl = file ? await admin.uploadPhoto(await shrinkPhoto(file)) : values.imageUrl;
         await admin.saveOffering(offering.id || null, { ...values, imageUrl });
         go('/admin/listings');
         toast(offering.id ? 'Listing saved.' : 'Listing added.');
@@ -123,26 +124,44 @@ const userBadges = (u) => html`<p class="badges">
   ${u.suspended && html`<span class="badge warn">Suspended</span>`}
   ${!u.confirmed && html`<span class="badge">Email not confirmed</span>`}</p>`;
 
+const userRow = (u) => html`<li>
+  <div><a href="#/admin/users/${u.id}">${u.fullName || u.email}</a><p class="muted">${u.email}</p>${userBadges(u)}</div>
+  <div class="end"><span>${formatCents(u.investedCents)} invested</span>
+    <p class="muted">Joined ${formatDate(u.createdAt)}</p></div></li>`;
+
 export const users = {
   title: 'Admin: users',
   load: ({ admin }) => admin.listUsers(),
   render: () => html`<h1>Users</h1>
     <form role="search">${field({ name: 'search', label: 'Search', type: 'search', placeholder: 'Name or email' })}</form>
-    <p class="muted" role="status" id="result-count"></p><ul class="rows" id="results"></ul>`,
-  mount(root, ctx, all) {
+    <ul class="rows" id="results"></ul>
+    <p id="no-results" class="empty" role="status" hidden>Nobody matches that search.</p>
+    <p><button type="button" class="btn secondary" id="more" hidden>Show more</button></p>`,
+  mount(root, { admin }, firstPage) {
     const form = root.querySelector('form');
-    const update = () => {
-      const words = form.elements.search.value.toLowerCase().split(/\s+/).filter(Boolean);
-      const shown = all.filter((u) => words.every((w) => `${u.fullName} ${u.email}`.toLowerCase().includes(w)));
-      root.querySelector('#result-count').textContent = shown.length === 1 ? '1 user' : `${count(shown.length)} users`;
-      root.querySelector('#results').innerHTML = shown.map((u) => html`<li>
-        <div><a href="#/admin/users/${u.id}">${u.fullName || u.email}</a><p class="muted">${u.email}</p>${userBadges(u)}</div>
-        <div class="end"><span>${formatCents(u.investedCents)} invested</span>
-          <p class="muted">Joined ${formatDate(u.createdAt)}</p></div></li>`).join('');
+    const list = root.querySelector('#results');
+    const more = root.querySelector('#more');
+    let turn = 0;
+    let timer;
+    const add = ({ users: found, hasMore }) => {
+      list.insertAdjacentHTML('beforeend', found.map(userRow).join(''));
+      more.hidden = !hasMore;
+      root.querySelector('#no-results').hidden = list.children.length > 0;
     };
-    form.addEventListener('input', update);
+    const fetchPage = (offset) => attempt(async () => {
+      const mine = ++turn;
+      const page = await admin.listUsers({ search: form.elements.search.value, offset });
+      if (mine !== turn) return; // a newer search has started
+      if (!offset) list.replaceChildren();
+      add(page);
+    });
+    add(firstPage);
+    more.addEventListener('click', () => fetchPage(list.children.length));
+    form.addEventListener('input', () => {
+      clearTimeout(timer);
+      timer = setTimeout(() => fetchPage(0), 250);
+    });
     form.addEventListener('submit', (event) => event.preventDefault());
-    update();
   },
 };
 

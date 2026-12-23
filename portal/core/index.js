@@ -7,4 +7,5 @@ export { validateSignUp, validateSignIn, validateEmail, validatePassword, valida
 export { fundedPercent, availableShares, canReserve, filterOfferings, summarize, buildActivity } from './portfolio.js';
 export { createSupabaseBackend } from './supabase-backend.js';
 export { createAdminBackend } from './admin-backend.js';
+export { withCache } from './cached-backend.js';
 export { createPreviewBackend } from './preview-backend.js';

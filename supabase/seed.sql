@@ -1,4 +1,4 @@
--- Example listings, the same as investors/core/sample-offerings.js. Every one is
+-- Example listings, the same as portal/core/sample-offerings.js. Every one is
 -- marked is_sample, so the app labels it "Example" and nobody can reserve it.
 insert into public.offerings
   (id, name, location, kind, property_type, summary, description, share_price_cents, total_shares, reserved_shares, min_shares, target_yield_bps, term_months, status, is_sample, created_at)

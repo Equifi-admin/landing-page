@@ -16,7 +16,7 @@ const stats = (data) => {
   const s = summarize(data);
   return html`<dl class="stats">
     <div><dt>Invested</dt><dd>${formatCents(s.investedCents)}</dd></div>
-    <div><dt>Income received</dt><dd>${formatCents(s.distributionsCents)}</dd></div>
+    <div><dt>Income</dt><dd>${formatCents(s.distributionsCents)}</dd></div>
     <div><dt>Reserved</dt><dd>${formatCents(s.reservedCents)}</dd></div>
   </dl>`;
 };

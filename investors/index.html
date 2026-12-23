@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data: https://*.supabase.co; connect-src https://*.supabase.co; base-uri 'none'; form-action 'self'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-ShojFaGIHKhKfuUi9XLvLX6AILryC2m48RYZBY4/Ri0='; style-src 'self'; img-src 'self' data: https://*.supabase.co; connect-src 'self' https://*.supabase.co; base-uri 'none'; form-action 'self'">
   <title>Investor portal | EquiFi</title>
   <meta name="description" content="Create an EquiFi account to browse real estate investments, reserve shares and follow your portfolio.">
   <!-- Remove this line when the portal is ready for the public. -->
@@ -11,9 +11,11 @@
   <meta name="theme-color" content="#0a0e12">
   <link rel="canonical" href="https://www.equifi.info/investors/">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath fill='%2305a66b' d='M8 56L50 20l42 36-8 9-34-29-34 29z'/%3E%3C/svg%3E">
-  <link rel="stylesheet" href="styles.css">
-  <script src="lib/supabase.js" defer></script>
-  <script type="module" src="app.js"></script>
+  <link rel="stylesheet" href="styles.css?v=4cfd129af7">
+  <link rel="preconnect" href="https://fnznkidxagyaqrnnbnxx.supabase.co" crossorigin>
+  <!-- Hides the landing page while another page is on its way. -->
+  <script>if(location.hash.length>2)document.documentElement.className='starting'</script>
+  <script type="module" src="app.js?v=510f019451"></script>
 </head>
 <body>
   <p id="preview-bar" hidden><strong>Preview.</strong> Accounts and listings here aren’t real. Nothing leaves this browser.</p>

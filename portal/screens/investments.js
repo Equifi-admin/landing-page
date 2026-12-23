@@ -14,7 +14,7 @@ const DRAWINGS = {
 
 /** A photo when there is one, otherwise a drawing that nobody could take for a real building. */
 export const picture = (offering) => (offering.imageUrl
-  ? html`<img class="picture" src="${offering.imageUrl}" alt="" loading="lazy">`
+  ? html`<img class="picture" src="${offering.imageUrl}" alt="" loading="lazy" decoding="async">`
   : html`<svg class="picture ${offering.kind}" viewBox="0 0 220 110" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
       <path class="ground" d="M-300 92h820v60h-820z"/><path class="building" fill-rule="evenodd" d="${DRAWINGS[offering.propertyType] || DRAWINGS['Single-family']}"/></svg>`);
 
@@ -80,7 +80,8 @@ export const browse = {
     <p class="muted" role="status" id="result-count"></p>
     <ul class="grid" id="results"></ul>
     <p class="small muted">Target yields are goals, not promises. You could receive less, or lose money.</p>`,
-  mount(root, ctx, { offerings, savedIds }) {
+  mount(root, ctx, { offerings, savedIds: loadedIds }) {
+    let savedIds = loadedIds;
     const form = root.querySelector('form');
     const update = () => {
       Object.assign(filters, Object.fromEntries(new FormData(form)));
@@ -95,9 +96,8 @@ export const browse = {
     form.addEventListener('input', update);
     form.addEventListener('submit', (event) => event.preventDefault());
     bindSaveButtons(root, ctx, (id, saved) => {
-      const next = savedIds.filter((other) => other !== id);
-      if (saved) next.push(id);
-      savedIds.splice(0, savedIds.length, ...next);
+      savedIds = savedIds.filter((other) => other !== id);
+      if (saved) savedIds.push(id);
       if (filters.saved === 'saved') update();
     });
     update();

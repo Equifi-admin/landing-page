@@ -1,2 +1,2 @@
 # GitHub Pages: keep files that aren't part of the website off it.
-exclude: [docs, supabase, tests, node_modules]
+exclude: [docs, portal, supabase, tests, node_modules, package.json, package-lock.json]

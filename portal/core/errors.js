@@ -27,6 +27,7 @@ const MESSAGES = {
   offering_in_use: 'Investors have records with this listing, so it can’t be removed. Set its status to Closed instead.',
   below_taken_shares: 'Investors already hold or have reserved more shares than that.',
   not_enough_held: 'That would sell more shares than this person held at the time.',
+  bad_photo: 'We couldn’t read that photo. Try a different JPEG, PNG or WebP file.',
   future_date: 'The date can’t be in the future.',
   unknown: 'Something went wrong. Please try again.',
 };
