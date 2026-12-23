@@ -1,20 +1,25 @@
 # Investor portal
 
-The portal lives at `/investors/`. It is plain HTML, CSS and JavaScript with no build step.
-Accounts and data are in the Supabase project `equifi-investors`.
+The portal's code is in `portal/`. `npm run build` turns it into the three files in `investors/`, which visitors load from
+`/investors/`. Edit `portal/` only, then build and commit both. Accounts and data are in the Supabase project `equifi-investors`.
 
 | Where | What |
 | --- | --- |
-| `investors/core/` | Accounts, investments, validation, formatting. No browser code, so a mobile app can share it. |
-| `investors/core/admin-backend.js` | What admins can do. |
-| `investors/screens/` | One object per screen: `load`, `render`, `mount`. |
-| `investors/app.js` | Moves between screens and keeps track of who is signed in. |
-| `investors/config.js` | Supabase address and publishable key. Empty both to run in preview mode. |
-| `investors/lib/supabase.js` | `@supabase/supabase-js` 2.121.0, copied unchanged from npm (`dist/umd/supabase.js`). |
+| `portal/core/` | Accounts, investments, validation, formatting. No browser code, so a mobile app can share it. |
+| `portal/core/cached-backend.js` | Reuses data for 30 seconds, so moving between pages is instant. |
+| `portal/core/admin-backend.js` | What admins can do. |
+| `portal/screens/` | One object per screen: `load`, `render`, `mount`. |
+| `portal/app.js` | Moves between screens, keeps track of who is signed in, and picks up new versions. |
+| `portal/config.js` | Supabase address and publishable key. Empty both to run in preview mode. |
+| `portal/build.mjs` | The build. It leaves out the live-updates part of the Supabase library, which isn't used. |
 | `supabase/` | Database tables, access rules, example listings and tests of the rules. |
 
-Try it: `python3 -m http.server` in the repository, then open `http://localhost:8000/investors/`.
-Test it: `node --test`
+```
+npm install
+npm run build
+npm test                  # also checks that investors/ is up to date
+python3 -m http.server    # then open http://localhost:8000/investors/
+```
 
 ## Before real investors can sign up
 
@@ -25,7 +30,7 @@ Test it: `node --test`
 3. **Password rules.** Under Authentication > Sign In / Providers > Email, set the minimum password length to 10 to match the app.
 4. **Privacy policy.** It must cover accounts, phone, state, accredited status and Supabase as a processor.
 5. **Legal review.** Reservations are requests with no payment, but asking for interest in a security can still be regulated.
-6. Remove the `noindex` line in `investors/index.html` and link to the portal from the homepage.
+6. Remove the `noindex` line in `portal/index.html`, build, and link to the portal from the homepage.
 
 ## Admin area
 

@@ -1,13 +1,13 @@
-// Run with: node --test
+// Run with: npm test
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import {
   AppError, toAppError, formatCents, formatDate, formatTerm, formatPercent, validateSignUp, validatePassword,
   validateShares, filterOfferings, fundedPercent, canReserve, summarize, buildActivity, createPreviewBackend,
-  createSupabaseBackend, parseDollars, validateOffering, validateTransaction,
-} from '../investors/core/index.js';
-import { sampleOfferings } from '../investors/core/sample-offerings.js';
+  createSupabaseBackend, withCache, parseDollars, validateOffering, validateTransaction,
+} from '../portal/core/index.js';
+import { sampleOfferings } from '../portal/core/sample-offerings.js';
 
 const memory = () => {
   const map = new Map();
@@ -117,4 +117,23 @@ test('checks listings and records before saving', () => {
   const record = { offeringId: 'x', kind: 'distribution', amountCents: 100, shares: null, occurredOn: '2026-12-01' };
   assert.deepEqual(validateTransaction(record), {});
   assert.ok(validateTransaction({ ...record, kind: 'purchase' }).shares);
+});
+
+test('remembers reads until something changes', async () => {
+  let reads = 0;
+  let fail = false;
+  const backend = withCache({
+    listOfferings: async () => { reads += 1; if (fail) throw new AppError('network'); return [reads]; },
+    reserve: async () => { throw new AppError('not_enough_shares'); },
+    onUserChange() {},
+  }, { maxAgeMs: 50 });
+  await Promise.all([backend.listOfferings(), backend.listOfferings()]);
+  assert.equal(reads, 1, 'shares one request');
+  await assert.rejects(backend.reserve('x', 1));
+  assert.deepEqual(await backend.listOfferings(), [2], 'a change clears it, even a refused one');
+  await new Promise((resolve) => { setTimeout(resolve, 60); });
+  fail = true;
+  await assert.rejects(backend.listOfferings(), code('network'));
+  fail = false;
+  assert.deepEqual(await backend.listOfferings(), [4], 'errors are not remembered');
 });

@@ -8,6 +8,8 @@ const OFFERING_COLUMNS = {
   termMonths: 'term_months', status: 'status', isSample: 'is_sample',
 };
 
+const PAGE_SIZE = 50;
+
 /**
  * What admins can do. Every call is refused by the database unless the
  * signed-in user is in the admins table.
@@ -37,11 +39,15 @@ export function createAdminBackend(client) {
       const extension = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp' }[file.type];
       const bucket = client.storage.from('offering-photos');
       const path = `${Date.now()}-${Math.random().toString(36).slice(2, 10)}.${extension}`;
-      await unwrap(bucket.upload(path, file, { contentType: file.type }));
+      await unwrap(bucket.upload(path, file, { contentType: file.type, cacheControl: '31536000' }));
       return bucket.getPublicUrl(path).data.publicUrl;
     },
 
-    async listUsers() { return (await call('admin_list_users')).map(camel); },
+    /** Newest first, 50 at a time. Pass how many you already have as `offset`. */
+    async listUsers({ search = '', offset = 0 } = {}) {
+      const users = await call('admin_list_users', { p_search: search, p_limit: PAGE_SIZE + 1, p_offset: offset });
+      return { users: users.slice(0, PAGE_SIZE).map(camel), hasMore: users.length > PAGE_SIZE };
+    },
     async getUser(id) {
       const data = await call('admin_get_user', { p_id: id });
       return {

@@ -1,0 +1,13 @@
+{
+  "name": "equifi-website",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node portal/build.mjs",
+    "test": "node --test"
+  },
+  "devDependencies": {
+    "@supabase/supabase-js": "2.121.0",
+    "esbuild": "0.28.2"
+  }
+}

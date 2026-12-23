@@ -3,14 +3,14 @@
 The mobile app signs in to the same Supabase project, so investors use one account everywhere, and the
 database enforces the same rules for both.
 
-With React Native or Expo, import `investors/core/` directly. It has no browser code. Give it a Supabase client that
+With React Native or Expo, import `portal/core/` directly. It has no browser code. Give it a Supabase client that
 stores the session on the phone:
 
 ```js
 import { AppState } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { createClient } from '@supabase/supabase-js';
-import { createSupabaseBackend, validateSignIn, formatCents } from '../investors/core';
+import { createSupabaseBackend, withCache, validateSignIn, formatCents } from '../portal/core';
 
 const client = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
   auth: { storage: AsyncStorage, autoRefreshToken: true, persistSession: true, detectSessionInUrl: false },
@@ -18,7 +18,7 @@ const client = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
 AppState.addEventListener('change', (state) => (
   state === 'active' ? client.auth.startAutoRefresh() : client.auth.stopAutoRefresh()
 ));
-export const backend = createSupabaseBackend(client, { redirectTo: 'equifi://auth' });
+export const backend = withCache(createSupabaseBackend(client, { redirectTo: 'equifi://auth' }));
 ```
 
 Then `backend.signIn(...)`, `backend.listOfferings()`, `backend.reserve(id, shares)` and the rest work as they do on the web.
