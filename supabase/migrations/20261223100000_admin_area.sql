@@ -23,7 +23,9 @@ alter table public.audit_log enable row level security;
 revoke all on public.admins, public.audit_log from anon, authenticated;
 
 -- Shares belong on the record itself, so holdings can always be worked out again.
+-- clock_timestamp() keeps same-day records in the order they were entered.
 alter table public.transactions
+  alter column created_at set default clock_timestamp(),
   add column shares integer check (shares > 0),
   add constraint shares_match_kind check ((kind in ('purchase', 'sale')) = (shares is not null)),
   add constraint trades_need_offering check (kind not in ('purchase', 'sale') or offering_id is not null);
